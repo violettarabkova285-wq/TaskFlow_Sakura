@@ -1,2 +1,5 @@
-# TaskFlow_Sakura
-Taskflow Sakura — персональный планировщик задач для организации повседневных дел. Позволяет создавать задачи, отслеживать выполненные и невыполненные дела, контролировать продуктивность и анализировать свою активность с помощью встроенной аналитики.
+# TaskFlow Sakura
+
+A desktop task planner built with Python + PySide6 and an optional C++17 priority engine.
+
+See [README_DESKTOP_RU.md](README_DESKTOP_RU.md) for installation, usage, build instructions, and project structure.
