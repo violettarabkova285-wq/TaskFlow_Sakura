@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#211827">
+<title>TaskFlow Sakura</title>
+<style>
+:root{
+  --bg:#17131d;--panel:#241d2b;--panel2:#2c2334;--line:#49364c;
+  --text:#f7edf6;--muted:#c4aec2;--pink:#ed91bd;--pink2:#c76a9e;
+  --lav:#bca2dc;--green:#8bd4b2;--yellow:#f1cc83;--red:#f08e9b;
+  --shadow:0 18px 55px #08060c88;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font:15px/1.45 "Segoe UI",system-ui,sans-serif;
+background:
+ radial-gradient(ellipse at 12% 10%,#703c6855,transparent 35%),
+ radial-gradient(ellipse at 88% 5%,#493c7050,transparent 32%),
+ linear-gradient(135deg,#17131d,#211827 55%,#17131d);
+}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:
+ radial-gradient(circle at 15% 22%,#f5b7d8 0 2px,transparent 3px),
+ radial-gradient(circle at 78% 30%,#f5b7d8 0 2px,transparent 3px),
+ radial-gradient(circle at 65% 80%,#d7b7f4 0 1px,transparent 3px);
+ background-size:180px 180px,230px 230px,150px 150px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:1440px;margin:auto;padding:22px;position:relative}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#e98fbb,#9d78c6);font-size:25px;box-shadow:0 8px 25px #d77eae55}
+.brand h1{font-size:21px;margin:0;letter-spacing:.2px}.brand small{color:var(--muted)}
+.top-actions{display:flex;gap:9px;align-items:center}
+.pill{border:1px solid var(--line);border-radius:999px;padding:8px 13px;color:var(--muted);background:#ffffff08}
+.layout{display:grid;grid-template-columns:225px minmax(0,1fr);gap:20px}
+.sidebar,.panel,.stat{background:linear-gradient(145deg,#2b2233eF,#211b29f2);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.sidebar{padding:15px;height:max-content;position:sticky;top:16px}
+.nav-label{font-size:11px;color:#a78ca7;text-transform:uppercase;letter-spacing:1.5px;padding:12px 11px 7px}
+.nav{width:100%;text-align:left;color:var(--muted);border:0;background:transparent;padding:11px 12px;border-radius:12px;margin:2px 0;display:flex;gap:11px;align-items:center}
+.nav:hover,.nav.active{background:#e78eb51c;color:#ffe6f3}.nav.active{box-shadow:inset 3px 0 var(--pink)}
+.main{min-width:0}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:2px 0 18px}
+.page-head h2{margin:0;font-size:27px}.page-head p{margin:5px 0 0;color:var(--muted)}
+.btn{border:1px solid #e99ac0;background:linear-gradient(135deg,#e99ac0,#bd79ae);color:#271825;font-weight:700;border-radius:12px;padding:10px 15px;box-shadow:0 6px 18px #d77eae33}
+.btn:hover{filter:brightness(1.08)}.btn.secondary{background:#ffffff08;border-color:var(--line);color:var(--text);box-shadow:none}
+.btn.danger{background:#5a2a3a;border-color:#87475b;color:#ffdce5}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:17px}
+.stat{padding:16px 18px}.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.stat strong{display:block;font-size:29px;margin-top:8px}.stat .symbol{font-size:20px;color:var(--pink)}
+.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:15px}
+.panel{padding:18px;margin-bottom:15px}.panel h3{margin:0 0 14px;font-size:16px}
+.muted{color:var(--muted)}.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+.task-list{display:grid;gap:9px}.task{display:flex;gap:12px;align-items:flex-start;padding:13px;border:1px solid #59445b;border-radius:14px;background:#ffffff05}
+.check{width:20px;height:20px;accent-color:#e99ac0;margin-top:2px;flex-shrink:0}
+.task-body{flex:1;min-width:0}.task-title{font-weight:650}.task.done .task-title{text-decoration:line-through;color:#a891a8}
+.task-desc{font-size:13px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.task-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:3px 8px;color:var(--muted)}
+.tag.high{color:#ffb0b8;border-color:#814b5a}.tag.low{color:#a9d9c0;border-color:#416c5c}
+.task-actions{display:flex;gap:5px}.icon-btn{border:0;background:transparent;color:var(--muted);padding:5px 7px;border-radius:8px}.icon-btn:hover{background:#ffffff12;color:white}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:13px}
+.field{background:#17131d;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 11px;min-width:0}
+.toolbar .field{flex:1;min-width:140px}
+label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-row{margin-bottom:12px}.form-row.full{grid-column:1/-1}
+textarea.field{width:100%;min-height:80px;resize:vertical}
+input.field,select.field{width:100%}
+.modal-backdrop{position:fixed;inset:0;background:#09060dcc;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modal-backdrop.open{display:flex}.modal{width:min(600px,100%);max-height:90vh;overflow:auto;background:#261e2d;border:1px solid #76506e;border-radius:20px;padding:22px;box-shadow:0 25px 90px #0009}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modal-head h3{margin:0;font-size:20px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.progress{height:10px;background:#49384d;border-radius:99px;overflow:hidden}.progress span{display:block;height:100%;background:linear-gradient(90deg,#c77da9,#b9a0df);border-radius:99px}
+.bar-row{display:grid;grid-template-columns:110px 1fr 35px;gap:9px;align-items:center;margin:11px 0;font-size:13px}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day-name{text-align:center;color:var(--muted);font-size:12px;padding:7px}
+.day{min-height:76px;border:1px solid var(--line);border-radius:11px;padding:7px;background:#ffffff04;text-align:left;color:var(--text)}
+.day.muted-day{opacity:.35}.day.today{border-color:var(--pink);background:#e98fbb18}.day.selected{outline:2px solid var(--lav)}
+.day-num{font-size:12px}.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--pink);margin:5px 3px 0 0}
+.category-list{display:flex;flex-wrap:wrap;gap:8px}
+.category-chip{border:1px solid var(--line);background:#ffffff08;color:var(--text);border-radius:999px;padding:7px 11px}
+.toast{position:fixed;bottom:20px;right:20px;background:#2d2335;border:1px solid #805a78;padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);display:none;z-index:20}
+.toast.show{display:block}
+footer{text-align:center;color:#9f8aa0;font-size:12px;padding:18px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:static;display:flex;overflow:auto;gap:5px}.nav-label{display:none}.nav{white-space:nowrap;width:auto}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.app{padding:12px}.topbar{align-items:flex-start}.brand h1{font-size:18px}.top-actions .pill{display:none}.page-head{align-items:center}.page-head h2{font-size:23px}.grid2{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:24px}.form-grid{grid-template-columns:1fr}.form-row.full{grid-column:auto}.day{min-height:57px;padding:4px}.task-actions{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="logo">🌸</div><div><h1>TaskFlow Sakura</h1><small>Твой день — в гармонии и порядке</small></div></div>
+    <div class="top-actions"><span class="pill" id="todayLabel"></span><button class="btn" id="quickAdd">＋ Новая задача</button></div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="nav-label">Рабочее пространство</div>
+      <button class="nav active" data-page="overview">🏠 Обзор</button>
+      <button class="nav" data-page="tasks">☑ Задачи</button>
+      <button class="nav" data-page="calendar">▦ Календарь</button>
+      <button class="nav" data-page="analytics">▥ Аналитика</button>
+      <div class="nav-label">Настройки</div>
+      <button class="nav" data-page="categories">✿ Категории</button>
+      <button class="nav" data-page="settings">⚙ Настройки и данные</button>
+    </aside>
+    <main class="main">
+      <section id="page-overview">
+        <div class="page-head"><div><h2>Добро пожаловать 🌸</h2><p>Небольшие шаги каждый день приводят к большим результатам.</p></div></div>
+        <div class="stats" id="overviewStats"></div>
+        <div class="grid2">
+          <div class="panel"><h3>Ближайшие задачи</h3><div id="upcomingTasks"></div></div>
+          <div class="panel"><h3>Общий прогресс</h3><div id="overviewProgress"></div></div>
+        </div>
+      </section>
+      <section id="page-tasks" hidden>
+        <div class="page-head"><div><h2>Мои задачи</h2><p>Планируй дела и следи за прогрессом.</p></div><button class="btn" id="addTask">＋ Новая задача</button></div>
+        <div class="panel">
+          <div class="toolbar">
+            <input class="field" id="searchTask" placeholder="Поиск задач…">
+            <select class="field" id="filterStatus"><option value="all">Все статусы</option><option value="todo">К выполнению</option><option value="doing">В работе</option><option value="done">Выполнено</option></select>
+            <select class="field" id="filterCategory"><option value="all">Все категории</option></select>
+            <select class="field" id="sortTasks"><option value="date">По сроку</option><option value="priority">По приоритету</option><option value="created">Сначала новые</option></select>
+          </div>
+          <div id="taskList"></div>
+        </div>
+      </section>
+      <section id="page-calendar" hidden>
+        <div class="page-head"><div><h2>Календарь</h2><p>Посмотри, чем наполнен твой месяц.</p></div><button class="btn" id="calendarAdd">＋ Новая задача</button></div>
+        <div class="panel"><div class="calendar-head"><button class="btn secondary" id="prevMonth">←</button><h3 id="monthTitle" style="margin:0"></h3><button class="btn secondary" id="nextMonth">→</button></div><div class="calendar" id="calendarGrid"></div></div>
+        <div class="panel"><h3 id="selectedDateTitle">Задачи на выбранную дату</h3><div id="selectedDateTasks"></div></div>
+      </section>
+      <section id="page-analytics" hidden>
+        <div class="page-head"><div><h2>Аналитика</h2><p>Твой прогресс — в цифрах и диаграммах.</p></div></div>
+        <div class="stats" id="analyticsStats"></div>
+        <div class="grid2"><div class="panel"><h3>Задачи по статусам</h3><div id="statusBars"></div></div><div class="panel"><h3>Задачи по категориям</h3><div id="categoryBars"></div></div></div>
+      </section>
+      <section id="page-categories" hidden>
+        <div class="page-head"><div><h2>Категории</h2><p>Разделяй задачи по направлениям.</p></div></div>
+        <div class="panel"><h3>Мои категории</h3><div class="category-list" id="categoryList"></div><div class="toolbar" style="margin-top:16px"><input class="field" id="newCategory" placeholder="Название категории"><button class="btn" id="addCategory">Добавить</button></div></div>
+      </section>
+      <section id="page-settings" hidden>
+        <div class="page-head"><div><h2>Настройки и данные</h2><p>Управляй локальными данными демонстрационной версии.</p></div></div>
+        <div class="panel"><h3>Резервная копия</h3><p class="muted">Экспортируй задачи и категории в JSON или восстанови их из файла.</p><div class="toolbar"><button class="btn" id="exportData">↓ Экспортировать данные</button><label class="btn secondary" style="display:inline-flex;align-items:center;cursor:pointer">↑ Импортировать JSON<input type="file" id="importData" accept="application/json" hidden></label></div></div>
+        <div class="panel"><h3>О демонстрации</h3><p class="muted">TaskFlow Sakura Web — браузерная демонстрационная версия. Данные сохраняются локально в этом браузере и не отправляются на сервер.</p><p class="muted">Чтобы показать приложение на другом компьютере, достаточно открыть опубликованную ссылку. На другом устройстве будет отдельное хранилище.</p></div>
+        <div class="panel"><h3>Очистка данных</h3><p class="muted">Удаляет все задачи, оставляя категории по умолчанию.</p><button class="btn danger" id="clearData">Очистить все задачи</button></div>
+      </section>
+    </main>
+  </div>
+  <footer>TaskFlow Sakura · Веб-демонстрация · Сделано с 🌸</footer>
+</div>
+
+<div class="modal-backdrop" id="taskModal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalTitle">Новая задача</h3><button class="icon-btn" id="closeModal" aria-label="Закрыть">✕</button></div>
+    <form id="taskForm">
+      <input type="hidden" id="taskId">
+      <div class="form-row"><label for="taskName">Название *</label><input class="field" id="taskName" required maxlength="100" placeholder="Например, подготовить проект"></div>
+      <div class="form-row"><label for="taskDescription">Описание</label><textarea class="field" id="taskDescription" placeholder="Дополнительная информация…"></textarea></div>
+      <div class="form-grid">
+        <div class="form-row"><label for="taskCategory">Категория</label><select class="field" id="taskCategory"></select></div>
+        <div class="form-row"><label for="taskPriority">Приоритет</label><select class="field" id="taskPriority"><option value="1">Очень низкий</option><option value="2">Низкий</option><option value="3" selected>Обычный</option><option value="4">Высокий</option><option value="5">Срочный</option></select></div>
+        <div class="form-row"><label for="taskStatus">Статус</label><select class="field" id="taskStatus"><option value="todo">К выполнению</option><option value="doing">В работе</option><option value="done">Выполнено</option></select></div>
+        <div class="form-row"><label for="taskDue">Срок</label><input class="field" id="taskDue" type="date"></div>
+        <div class="form-row"><label for="taskDifficulty">Сложность (1–5)</label><input class="field" id="taskDifficulty" type="number" min="1" max="5" value="3"></div>
+        <div class="form-row"><label for="taskMinutes">Оценка времени, мин.</label><input class="field" id="taskMinutes" type="number" min="0" value="30"></div>
+      </div>
+      <div class="modal-actions"><button type="button" class="btn secondary" id="cancelModal">Отмена</button><button class="btn" type="submit">Сохранить</button></div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const DEFAULT_CATEGORIES=["Учёба","Работа","Личное","Проекты","Здоровье"];
+const priorityNames={1:"Очень низкий",2:"Низкий",3:"Обычный",4:"Высокий",5:"Срочный"};
+const statusNames={todo:"К выполнению",doing:"В работе",done:"Выполнено"};
+const $=id=>document.getElementById(id);
+const todayISO=()=>new Date().toISOString().slice(0,10);
+let tasks=[],categories=[],selectedDate=todayISO(),calendarMonth=new Date();
+function load(){try{tasks=JSON.parse(localStorage.getItem("tfs_tasks")||"[]");categories=JSON.parse(localStorage.getItem("tfs_categories")||"null")||[...DEFAULT_CATEGORIES]}catch{tasks=[];categories=[...DEFAULT_CATEGORIES]}}
+function save(){localStorage.setItem("tfs_tasks",JSON.stringify(tasks));localStorage.setItem("tfs_categories",JSON.stringify(categories));renderAll()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2300)}
+function fmtDate(s){if(!s)return"Без срока";let [y,m,d]=s.split("-");return`${d}.${m}.${y}`}
+function priorityTag(p){return `<span class="tag ${p>=4?"high":p<=2?"low":""}">${priorityNames[p]||"Обычный"}</span>`}
+function taskCard(t){return `<div class="task ${t.status==="done"?"done":""}"><input class="check" type="checkbox" ${t.status==="done"?"checked":""} data-check="${t.id}" aria-label="Выполнено"><div class="task-body"><div class="task-title">${esc(t.name)}</div>${t.description?`<div class="task-desc">${esc(t.description)}</div>`:""}<div class="task-meta"><span class="tag">${esc(t.category)}</span>${priorityTag(t.priority)}<span class="tag">${statusNames[t.status]}</span><span class="tag">📅 ${fmtDate(t.due)}</span></div></div><div class="task-actions"><button class="icon-btn" data-edit="${t.id}" title="Редактировать">✎</button><button class="icon-btn" data-delete="${t.id}" title="Удалить">⌫</button></div></div>`}
+function bindTaskActions(root=document){root.querySelectorAll("[data-check]").forEach(e=>e.onchange=()=>{let t=tasks.find(x=>x.id===e.dataset.check);if(t){t.status=e.checked?"done":"todo";save()}});root.querySelectorAll("[data-edit]").forEach(e=>e.onclick=()=>openModal(e.dataset.edit));root.querySelectorAll("[data-delete]").forEach(e=>e.onclick=()=>{if(confirm("Удалить эту задачу?")){tasks=tasks.filter(t=>t.id!==e.dataset.delete);save();toast("Задача удалена")}})}
+function renderStats(target){let total=tasks.length,done=tasks.filter(t=>t.status==="done").length,doing=tasks.filter(t=>t.status==="doing").length,overdue=tasks.filter(t=>t.status!=="done"&&t.due&&t.due<todayISO()).length;target.innerHTML=[["Всего задач",total,"✿"],["В работе",doing,"◷"],["Выполнено",done,"✓"],["Просрочено",overdue,"!"]].map(a=>`<div class="stat"><div class="stat-top"><span>${a[0]}</span><span class="symbol">${a[2]}</span></div><strong>${a[1]}</strong></div>`).join("")}
+function renderOverview(){renderStats($("overviewStats"));let list=tasks.filter(t=>t.status!=="done").sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")).slice(0,5);$("upcomingTasks").innerHTML=list.length?`<div class="task-list">${list.map(taskCard).join("")}</div>`:`<div class="empty">Пока нет активных задач.<br>Добавь первую задачу 🌸</div>`;let done=tasks.filter(t=>t.status==="done").length,pct=tasks.length?Math.round(done/tasks.length*100):0;$("overviewProgress").innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:9px"><span class="muted">Выполнено задач</span><b>${pct}%</b></div><div class="progress"><span style="width:${pct}%"></span></div><p class="muted" style="margin-top:12px">${done} из ${tasks.length} задач завершено. Продолжай в том же духе!</p>`;bindTaskActions($("upcomingTasks"))}
+function renderTaskPage(){let q=$("searchTask").value.toLowerCase(),st=$("filterStatus").value,cat=$("filterCategory").value,sort=$("sortTasks").value;let arr=tasks.filter(t=>(t.name+" "+(t.description||"")).toLowerCase().includes(q)&&(st==="all"||t.status===st)&&(cat==="all"||t.category===cat));if(sort==="priority")arr.sort((a,b)=>b.priority-a.priority);else if(sort==="created")arr.sort((a,b)=>b.created-a.created);else arr.sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"));$("taskList").innerHTML=arr.length?`<div class="task-list">${arr.map(taskCard).join("")}</div>`:`<div class="empty">Задачи не найдены.</div>`;bindTaskActions($("taskList"))}
+function renderCategories(){ $("categoryList").innerHTML=categories.map(c=>`<span class="category-chip">${esc(c)} <button class="icon-btn" data-catdel="${esc(c)}" title="Удалить категорию">×</button></span>`).join("");$("categoryList").querySelectorAll("[data-catdel]").forEach(b=>b.onclick=()=>{let c=b.dataset.catdel;if(tasks.some(t=>t.category===c)){toast("Сначала перенеси задачи из этой категории");return}if(confirm(`Удалить категорию «${c}»?`)){categories=categories.filter(x=>x!==c);save()}})}
+function renderAnalytics(){renderStats($("analyticsStats"));const groups=[["К выполнению",tasks.filter(t=>t.status==="todo").length],["В работе",tasks.filter(t=>t.status==="doing").length],["Выполнено",tasks.filter(t=>t.status==="done").length]];let max=Math.max(1,...groups.map(x=>x[1]));$("statusBars").innerHTML=groups.map(([n,v])=>`<div class="bar-row"><span>${n}</span><div class="progress"><span style="width:${v/max*100}%"></span></div><b>${v}</b></div>`).join("");let cg=categories.map(c=>[c,tasks.filter(t=>t.category===c).length]).filter(x=>x[1]);let cm=Math.max(1,...cg.map(x=>x[1]));$("categoryBars").innerHTML=cg.length?cg.map(([n,v])=>`<div class="bar-row"><span>${esc(n)}</span><div class="progress"><span style="width:${v/cm*100}%"></span></div><b>${v}</b></div>`).join(""):`<div class="empty">Пока нет данных по категориям.</div>`}
+function renderCalendar(){let y=calendarMonth.getFullYear(),m=calendarMonth.getMonth();$("monthTitle").textContent=new Intl.DateTimeFormat("ru-RU",{month:"long",year:"numeric"}).format(calendarMonth);let first=new Date(y,m,1),start=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),prevDays=new Date(y,m,0).getDate();let cells=[];["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].forEach(x=>cells.push(`<div class="day-name">${x}</div>`));for(let i=0;i<42;i++){let n=i-start+1,dt,other=false;if(n<1){dt=new Date(y,m-1,prevDays+n);other=true}else if(n>days){dt=new Date(y,m+1,n-days);other=true}else dt=new Date(y,m,n);let iso=`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`,count=tasks.filter(t=>t.due===iso).length;cells.push(`<button class="day ${other?"muted-day":""} ${iso===todayISO()?"today":""} ${iso===selectedDate?"selected":""}" data-day="${iso}"><span class="day-num">${dt.getDate()}</span><br>${count?`<span class="dot"></span><small>${count}</small>`:""}</button>`)}$("calendarGrid").innerHTML=cells.join("");$("calendarGrid").querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{selectedDate=b.dataset.day;let d=new Date(selectedDate+"T12:00:00");if(d.getMonth()!==calendarMonth.getMonth())calendarMonth=d;renderCalendar()});$("selectedDateTitle").textContent="Задачи на "+fmtDate(selectedDate);let ds=tasks.filter(t=>t.due===selectedDate);$("selectedDateTasks").innerHTML=ds.length?`<div class="task-list">${ds.map(taskCard).join("")}</div>`:`<div class="empty">На эту дату задач нет.</div>`;bindTaskActions($("selectedDateTasks"))}
+function refreshSelects(){let opts=categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");$("taskCategory").innerHTML=opts;$("filterCategory").innerHTML='<option value="all">Все категории</option>'+opts}
+function renderAll(){refreshSelects();renderOverview();renderTaskPage();renderCalendar();renderAnalytics();renderCategories();$("todayLabel").textContent=new Intl.DateTimeFormat("ru-RU",{weekday:"short",day:"numeric",month:"short"}).format(new Date())}
+function showPage(name){document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!=="page-"+name);document.querySelectorAll(".nav[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="tasks")renderTaskPage();if(name==="calendar")renderCalendar()}
+function openModal(id=null,defaultDate=""){let t=tasks.find(x=>x.id===id);$("taskForm").reset();$("taskId").value=t?.id||"";$("modalTitle").textContent=t?"Редактировать задачу":"Новая задача";$("taskName").value=t?.name||"";$("taskDescription").value=t?.description||"";$("taskCategory").value=t?.category||categories[0];$("taskPriority").value=t?.priority||3;$("taskStatus").value=t?.status||"todo";$("taskDue").value=t?.due||defaultDate;$("taskDifficulty").value=t?.difficulty||3;$("taskMinutes").value=t?.minutes??30;$("taskModal").classList.add("open");$("taskName").focus()}
+function closeModal(){$("taskModal").classList.remove("open")}
+$("taskForm").onsubmit=e=>{e.preventDefault();let id=$("taskId").value,old=tasks.find(t=>t.id===id);let item={id:id||uid(),name:$("taskName").value.trim(),description:$("taskDescription").value.trim(),category:$("taskCategory").value,priority:+$("taskPriority").value,status:$("taskStatus").value,due:$("taskDue").value,difficulty:+$("taskDifficulty").value,minutes:+$("taskMinutes").value,created:old?.created||Date.now()};if(!item.name)return;if(old)Object.assign(old,item);else tasks.push(item);closeModal();save();toast(old?"Изменения сохранены":"Задача добавлена")};
+$("quickAdd").onclick=$("addTask").onclick=$("calendarAdd").onclick=()=>openModal(null,$("page-calendar").hidden?"":selectedDate);
+$("closeModal").onclick=$("cancelModal").onclick=closeModal;$("taskModal").onclick=e=>{if(e.target===$("taskModal"))closeModal()};
+document.querySelectorAll(".nav[data-page]").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+["searchTask","filterStatus","filterCategory","sortTasks"].forEach(id=>$(id).addEventListener("input",renderTaskPage));
+$("prevMonth").onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()-1);renderCalendar()};$("nextMonth").onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()+1);renderCalendar()};
+$("addCategory").onclick=()=>{let v=$("newCategory").value.trim();if(!v)return;if(categories.some(c=>c.toLowerCase()===v.toLowerCase())){toast("Такая категория уже есть");return}categories.push(v);$("newCategory").value="";save();toast("Категория добавлена")};
+$("exportData").onclick=()=>{let blob=new Blob([JSON.stringify({version:1,tasks,categories},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="taskflow-sakura-backup.json";a.click();URL.revokeObjectURL(a.href)};
+$("importData").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.tasks)||!Array.isArray(d.categories))throw Error();tasks=d.tasks;categories=d.categories;save();toast("Данные импортированы")}catch{alert("Не удалось прочитать резервную копию TaskFlow Sakura.")}e.target.value=""};
+$("clearData").onclick=()=>{if(confirm("Точно удалить все задачи из этого браузера?")){tasks=[];save();toast("Задачи очищены")}};
+load();renderAll();
+</script>
+</body>
+</html>
